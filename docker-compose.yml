@@ -1,0 +1,35 @@
+services:
+  egress-proxy:
+    image: vimagick/tinyproxy:latest
+    restart: unless-stopped
+    volumes:
+      - ./tinyproxy.conf:/etc/tinyproxy/tinyproxy.conf:ro
+    networks:
+      - internal-net
+      - external-net
+
+  bug-hunter:
+    build: .
+    depends_on:
+      - egress-proxy
+    environment:
+      - HTTP_PROXY=http://egress-proxy:8888
+      - HTTPS_PROXY=http://egress-proxy:8888
+      - NO_PROXY=
+      - HEADLESS=true
+      - ALLOW_EXTERNAL_AI=${ALLOW_EXTERNAL_AI:-false}
+    volumes:
+      - ./reports:/app/reports
+      - ./suites:/app/suites:ro
+    networks:
+      - internal-net
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+
+networks:
+  internal-net:
+    internal: true
+  external-net: {}

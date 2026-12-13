@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+reports/
+playwright-report/
+test-results/
+*.storageState.json
+storageState*.json
+*.har
+*.trace.zip
+*.log
+.playwright-profile/

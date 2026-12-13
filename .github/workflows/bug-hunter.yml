@@ -1,0 +1,98 @@
+name: Autonomous Web Bug Hunter
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Suite config path"
+        required: true
+        default: "suites/sample-suite.json"
+      authorized:
+        description: "Confirm target authorization"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 2 * * *"
+
+concurrency:
+  group: bug-hunter-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hunt:
+    if: ${{ inputs.authorized == true || github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies & Chromium
+        run: |
+          npm ci
+          npx playwright install chromium
+
+      - name: Run shard ${{ matrix.shard }}/4
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ALLOW_EXTERNAL_AI: ${{ vars.ALLOW_EXTERNAL_AI || 'false' }}
+        run: |
+          npx tsx src/cli.ts --suite "${{ inputs.suite || 'suites/sample-suite.json' }}" --shard "${{ matrix.shard }}/4" --authorized --headless --out reports/shard-${{ matrix.shard }}
+
+      - name: Upload shard artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bug-hunter-shard-${{ matrix.shard }}
+          path: reports/shard-${{ matrix.shard }}
+          retention-days: 7
+
+  merge-and-report:
+    needs: hunt
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci
+
+      - name: Download shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: bug-hunter-shard-*
+          path: reports/shards
+
+      - name: Merge shards & export SARIF / JUnit
+        run: |
+          SHARD_DIRS=$(find reports/shards -name suite-summary.json -exec dirname {} \; | paste -sd, -)
+          npx tsx src/cli.ts merge-shards --inputs "$SHARD_DIRS" --out reports/merged
+
+      - name: Upload SARIF to GitHub Security Tab
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: reports/merged/
+
+      - name: Upload merged report & dashboard
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bug-hunter-merged-report
+          path: reports/merged
+          retention-days: 7

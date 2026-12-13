@@ -1,0 +1,34 @@
+{
+  "name": "autonomous-web-bug-hunter",
+  "version": "1.0.0",
+  "description": "Autonomous Web Bug Hunter powered by Vision LLMs, Playwright, and Zod",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "hunt": "tsx src/cli.ts",
+    "suite": "tsx src/cli.ts",
+    "merge-shards": "tsx src/cli.ts merge-shards",
+    "auth-setup": "tsx src/cli.ts auth-setup",
+    "jobs": "tsx src/cli.ts jobs",
+    "discover": "tsx src/cli.ts discover",
+    "api-check": "tsx src/cli.ts api-check",
+    "k6": "tsx src/cli.ts k6",
+    "zap": "tsx src/cli.ts zap",
+    "cleanup": "tsx src/cli.ts cleanup",
+    "benchmark": "tsx src/benchmark.ts",
+    "demo": "tsx src/demo-runner.ts",
+    "demo:suite": "tsx src/demo-suite-runner.ts",
+    "demo:site": "tsx src/demo-site.ts",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "playwright": "^1.58.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

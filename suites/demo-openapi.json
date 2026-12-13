@@ -1,0 +1,36 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "NovaShop Demo Store API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Health check endpoint",
+        "responses": {
+          "200": { "description": "OK" }
+        }
+      }
+    },
+    "/api/products": {
+      "get": {
+        "operationId": "listProducts",
+        "summary": "List storefront products",
+        "responses": {
+          "200": { "description": "Product catalog" }
+        }
+      }
+    },
+    "/api/cart": {
+      "post": {
+        "operationId": "addToCart",
+        "summary": "Add item to cart",
+        "responses": {
+          "200": { "description": "Added" }
+        }
+      }
+    }
+  }
+}

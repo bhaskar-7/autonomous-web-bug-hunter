@@ -1,0 +1,36 @@
+{
+  "name": "Example Medium-Scale QA Suite",
+  "concurrency": 2,
+  "headless": true,
+  "failOnBugs": true,
+  "allowExternalAi": false,
+  "scope": {
+    "authorized": false,
+    "allowLocal": false,
+    "allowedHosts": ["example.com"],
+    "maxRequestsPerScenario": 150
+  },
+  "ignoreUrlPatterns": [
+    "**/favicon.ico",
+    "*google-analytics.com*",
+    "*googletagmanager.com*"
+  ],
+  "scenarios": [
+    {
+      "name": "Homepage Smoke (Desktop)",
+      "url": "https://example.com",
+      "goal": "Verify homepage loads cleanly and click More information",
+      "maxSteps": 5,
+      "viewport": { "width": 1280, "height": 800 },
+      "tags": ["desktop", "smoke"]
+    },
+    {
+      "name": "Homepage Responsive (Mobile)",
+      "url": "https://example.com",
+      "goal": "Check mobile responsive layout and horizontal overflow",
+      "maxSteps": 3,
+      "viewport": { "width": 390, "height": 844 },
+      "tags": ["mobile", "responsive"]
+    }
+  ]
+}
